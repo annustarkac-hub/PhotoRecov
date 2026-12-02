@@ -18,6 +18,8 @@ fun signingValue(key: String, env: String): String? = signingProps.getProperty(k
 android {
     namespace = "com.phoenix.recovery"
     compileSdk = 36
+    // Needed so AGP can strip debug symbols from the engine's .so files in release builds.
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.phoenix.recovery"

@@ -32,7 +32,7 @@ data class Capabilities(
 object DeviceCapabilities {
     fun read(context: Context): Capabilities {
         val sdk = Build.VERSION.SDK_INT
-        val allFiles = if (sdk >= 30) Environment.isExternalStorageManager() else granted(context, Manifest.permission.READ_EXTERNAL_STORAGE)
+        val allFiles = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else granted(context, Manifest.permission.READ_EXTERNAL_STORAGE)
         val media = if (sdk >= 33) {
             granted(context, Manifest.permission.READ_MEDIA_IMAGES) && granted(context, Manifest.permission.READ_MEDIA_VIDEO)
         } else granted(context, Manifest.permission.READ_EXTERNAL_STORAGE)
