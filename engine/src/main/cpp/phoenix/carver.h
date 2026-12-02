@@ -74,6 +74,7 @@ private:
     void scanChunk(Reader& reader, uint64_t cs, uint64_t ce, std::vector<uint8_t>& buf);
     uint64_t alignUp(uint64_t v) const;
     void retryThroughFreeClusters(uint64_t o, uint64_t maxLen, Format f, MediaInfo& mi, std::vector<Extent>& pieces);
+    void tryReassembly(uint32_t startCluster, Format f, MediaInfo& mi, std::vector<Extent>& pieces);
     static constexpr uint64_t kFreeRunMax = 1ull << 30;  // reassemble files up to 1 GiB this way
     bool allowed(uint64_t off) const;
 

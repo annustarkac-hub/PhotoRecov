@@ -528,12 +528,21 @@ MediaInfo analyzeJpeg(Reader& r, uint64_t off, uint64_t maxLen, int depth) {
                 if (sr == ScanResult::Ok) {
                     uint64_t next = bits.finish();
                     if (next == 0) {
-                        // Extra entropy bytes after the last MCU: skip to the marker, note it.
-                        bool eof = false;
-                        uint64_t nm = skipEntropy(r, bits.bytePos(), limit, eof);
-                        if (eof) { mi.integrity = Integrity::Truncated; mi.length = limit - off; mi.width = frame.width; mi.height = frame.height; mi.unitsVerified = mcusDone; mi.unitsExpected = mcusTotal; mi.deepChecked = true; return mi; }
-                        mi.note("trailing bytes after last MCU");
-                        p = nm;
+                        // Entropy data continues after the last MCU the frame declares. No encoder
+                        // writes that: the decoded blocks came (at least in part) from foreign data
+                        // that happened to parse as Huffman codes. Treat it as damage near here.
+                        uint64_t at = bits.bytePos();
+                        mi.integrity = Integrity::Corrupt;
+                        mi.width = frame.width;
+                        mi.height = frame.height;
+                        mi.deepChecked = true;
+                        mi.unitsVerified = mcusDone > 0 ? mcusDone - 1 : 0;
+                        mi.unitsExpected = mcusTotal;
+                        mi.length = at - off;
+                        mi.failHi = mi.length;
+                        mi.failLo = mi.length > 65536 ? mi.length - 65536 : 0;
+                        mi.note("compressed data continues after the last block: foreign data");
+                        return mi;
                     } else {
                         p = next;
                     }
@@ -553,6 +562,9 @@ MediaInfo analyzeJpeg(Reader& r, uint64_t off, uint64_t maxLen, int depth) {
                     mi.integrity = Integrity::Corrupt;
                     uint64_t at = bits.bytePos();
                     mi.length = (at > off ? at : limit) - off;
+                    // Huffman desynchronisation is detected shortly after the damage starts.
+                    mi.failHi = mi.length;
+                    mi.failLo = mi.length > 24576 ? mi.length - 24576 : 0;
                     mi.note("compressed data invalid after " + std::to_string(mcusDone) + " of " +
                             std::to_string(mcusTotal) + " MCUs");
                 }

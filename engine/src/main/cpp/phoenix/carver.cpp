@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "carver.h"
 #include "recover.h"
+#include "reassemble.h"
 
 #include <algorithm>
 #include <chrono>
@@ -138,13 +139,13 @@ void Carver::retryThroughFreeClusters(uint64_t o, uint64_t maxLen, Format f, Med
     // Only worth it if the contiguous attempt actually ran into a cluster owned by a live file.
     uint64_t failAt = o + std::max<uint64_t>(mi.length, 1);
     uint32_t na = v->nextAllocated(c, uint32_t(std::min<uint64_t>(maxLen, kFreeRunMax) / v->clusterSize() + 1));
-    if (na == 0 || v->clusterOffset(na) > failAt + v->clusterSize()) return;
+    if (na == 0 || v->clusterOffset(na) > failAt + v->clusterSize()) { tryReassembly(c, f, mi, pieces); return; }
     std::vector<Extent> ext = v->freeRunExtents(c, std::min<uint64_t>(maxLen, kFreeRunMax), true);
-    if (ext.size() < 2) return;
+    if (ext.size() < 2) { tryReassembly(c, f, mi, pieces); return; }
     ExtentSource es(src_, ext);
     Reader rd(es);
     MediaInfo alt = analyzeFormat(rd, 0, es.size(), f);
-    if (alt.integrity != Integrity::Complete) return;
+    if (alt.integrity != Integrity::Complete) { tryReassembly(c, f, mi, pieces); return; }
     // Keep exactly the pieces that hold the file.
     uint64_t left = alt.length;
     for (const Extent& e : ext) {
@@ -156,6 +157,20 @@ void Carver::retryThroughFreeClusters(uint64_t o, uint64_t maxLen, Format f, Med
     if (pieces.size() < 2) { pieces.clear(); return; }
     alt.note("fragmented around live files: allocated clusters skipped (" + std::to_string(pieces.size()) + " pieces)");
     mi = alt;
+}
+
+void Carver::tryReassembly(uint32_t c, Format f, MediaInfo& mi, std::vector<Extent>& pieces) {
+    // Only for damage that starts after at least one good cluster (a fragment boundary), and only
+    // for formats whose content check can confirm the result.
+    if (!reassemblySupported(mi.format) || mi.failHi <= opt_.freeMap->clusterSize()) return;
+    ReassemblyOptions ro;
+    ro.maxBytes = formatIsVideo(mi.format) ? (512ull << 20) : (64ull << 20);
+    ro.maxGapClusters = 48;
+    ro.maxEvaluations = 200;
+    Reassembly ra = reassemble(src_, *opt_.freeMap, c, mi.format, ro);
+    if (!ra.ok) return;
+    mi = ra.info;
+    pieces = ra.extents;
 }
 
 void dedupeHits(std::vector<CarveHit>& hits) {

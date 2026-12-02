@@ -1,0 +1,33 @@
+{
+ "label": "photorec/fat32-camera",
+ "deleted": 760,
+ "intact": 177,
+ "outputs": 433,
+ "exact": 210,
+ "exact_of_intact": 177,
+ "junk": 8,
+ "live_returned": 215,
+ "precision": 0.9633,
+ "recall_intact": 1.0,
+ "recall_all": 0.2763,
+ "f1": 0.9813,
+ "original_recovery_rate": 1.0,
+ "seconds": 14.01,
+ "per_format": {
+  "3gp": "2/2",
+  "avi": "3/3",
+  "gif": "2/2",
+  "heic": "4/4",
+  "jpg": "113/113",
+  "mkv": "1/1",
+  "mov": "4/4",
+  "mp4": "19/19",
+  "png": "18/18",
+  "webm": "3/3",
+  "webp": "8/8"
+ },
+ "missed_intact_examples": [],
+ "videos_exact": 38,
+ "video_play_ok": "38/38",
+ "videos_damaged_playable": "35/42"
+}

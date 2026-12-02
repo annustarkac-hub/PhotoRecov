@@ -1,0 +1,30 @@
+{
+ "label": "photorec/exfat-camera",
+ "deleted": 733,
+ "intact": 86,
+ "outputs": 115,
+ "exact": 112,
+ "exact_of_intact": 86,
+ "junk": 3,
+ "live_returned": 0,
+ "precision": 0.9739,
+ "recall_intact": 1.0,
+ "recall_all": 0.1528,
+ "f1": 0.9868,
+ "original_recovery_rate": 1.0,
+ "seconds": 3.57,
+ "per_format": {
+  "3gp": "3/3",
+  "gif": "3/3",
+  "heic": "4/4",
+  "jpg": "57/57",
+  "mp4": "6/6",
+  "png": "7/7",
+  "webm": "1/1",
+  "webp": "5/5"
+ },
+ "missed_intact_examples": [],
+ "videos_exact": 13,
+ "video_play_ok": "13/13",
+ "videos_damaged_playable": "0/1"
+}

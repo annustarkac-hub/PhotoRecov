@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "recover.h"
+#include "reassemble.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <thread>
 
 namespace phoenix {
 
@@ -34,12 +36,18 @@ int64_t ExtentSource::read(uint64_t off, void* buf, size_t n) const {
 std::vector<FsResult> scanVolumeEntries(const ByteSource& src, FatVolume& vol, bool includeLive, bool mediaOnly,
                                         const std::atomic<int>* cancel) {
     std::vector<FsResult> out;
+    std::vector<FileEntry> entries;
     vol.walk(
         [&](const FileEntry& e) {
             if (e.directory) return true;
             if (!e.deleted && !includeLive) return true;
-            if (out.size() > 2000000) return false;
-            FsResult r;
+            entries.push_back(e);
+            return entries.size() < 2000000;
+        },
+        cancel);
+    // Validate (and reassemble) entries in parallel: each is independent, and reassembly of a
+    // fragmented file can take thousands of decodes.
+    auto process = [&](const FileEntry& e, FsResult& r) -> bool {
             r.entry = e;
             if (!e.extents.empty() && e.size > 0) {
                 {
@@ -63,6 +71,20 @@ std::vector<FsResult> scanVolumeEntries(const ByteSource& src, FatVolume& vol, b
                         }
                     }
                 }
+                // Still damaged: validation-guided reassembly of a fragmented file (gaps may be free
+                // clusters of other deleted files, so skipping allocated clusters is not enough).
+                if (e.deleted && !e.locationExact && r.info.integrity != Integrity::Complete &&
+                    r.info.integrity != Integrity::Invalid && reassemblySupported(r.info.format)) {
+                    ReassemblyOptions ro;
+                    ro.knownSize = e.size;
+                    Reassembly ra = reassemble(src, vol, e.firstCluster, r.info.format, ro);
+                    if (ra.ok) {
+                        r.info = ra.info;
+                        r.entry.extents = ra.extents;
+                        r.entry.overlapsAllocated = false;
+                        r.entry.note = "fragmented file reassembled from " + std::to_string(ra.extents.size()) + " pieces (content verified)";
+                    }
+                }
                 if (r.info.integrity != Integrity::Invalid && r.info.length > 0 && r.info.length < e.size &&
                     r.info.integrity == Integrity::Complete) {
                     r.info.note("file has " + std::to_string(e.size - r.info.length) + " bytes after the media end");
@@ -80,12 +102,26 @@ std::vector<FsResult> scanVolumeEntries(const ByteSource& src, FatVolume& vol, b
                     size_t l = strlen(x);
                     if (n.size() >= l && n.compare(n.size() - l, l, x) == 0) named = true;
                 }
-                if (!named) return true;
+                if (!named) return false;
             }
-            out.push_back(std::move(r));
             return true;
-        },
-        cancel);
+    };
+    std::vector<FsResult> slots(entries.size());
+    std::vector<uint8_t> keep(entries.size(), 0);
+    std::atomic<size_t> next{0};
+    unsigned n = std::max(1u, std::min(8u, std::thread::hardware_concurrency()));
+    std::vector<std::thread> pool;
+    for (unsigned t = 0; t < n; t++) {
+        pool.emplace_back([&] {
+            for (size_t i; (i = next.fetch_add(1)) < entries.size();) {
+                if (cancel && cancel->load()) return;
+                keep[i] = process(entries[i], slots[i]) ? 1 : 0;
+            }
+        });
+    }
+    for (auto& t : pool) t.join();
+    for (size_t i = 0; i < entries.size(); i++)
+        if (keep[i]) out.push_back(std::move(slots[i]));
     return out;
 }
 

@@ -1,0 +1,53 @@
+{
+ "label": "phoenix/fat32-camera",
+ "deleted": 760,
+ "intact": 177,
+ "outputs": 232,
+ "exact": 192,
+ "exact_of_intact": 176,
+ "junk": 40,
+ "live_returned": 0,
+ "precision": 0.8276,
+ "recall_intact": 0.9944,
+ "recall_all": 0.2526,
+ "f1": 0.9033,
+ "original_recovery_rate": 0.9937,
+ "seconds": 29.9,
+ "per_format": {
+  "3gp": "2/2",
+  "avi": "3/3",
+  "gif": "2/2",
+  "heic": "4/4",
+  "jpg": "112/113",
+  "mkv": "1/1",
+  "mov": "4/4",
+  "mp4": "19/19",
+  "png": "18/18",
+  "webm": "3/3",
+  "webp": "8/8"
+ },
+ "missed_intact_examples": [
+  "WhatsApp/Media/WhatsApp Images/IMG_20240108_000396.jpg"
+ ],
+ "categories": {
+  "VALID_INCOMPLETE": 22,
+  "UNVERIFIED_CANDIDATE": 46,
+  "VERIFIED_ORIGINAL": 143,
+  "INVALID_CORRUPTED": 3,
+  "THUMBNAIL_CACHE": 18
+ },
+ "verified_count": 143,
+ "verified_precision": 1.0,
+ "thumbnails_recovered": 18,
+ "thumb_labelled_original": 0,
+ "thumb_false_positive_rate": 0.0,
+ "original_labelled_thumbnail": 0,
+ "junk_labelled_verified": 0,
+ "invalid_labelled": 3,
+ "usable_outputs": 229,
+ "precision_usable": 0.8384,
+ "junk_labelled_incomplete": 22,
+ "videos_exact": 35,
+ "video_play_ok": "35/35",
+ "videos_damaged_playable": "0/9"
+}

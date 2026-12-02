@@ -522,6 +522,10 @@ MediaInfo analyzeIsoBmff(Reader& r, uint64_t off, uint64_t maxLen) {
                         anyNal = true;
                         if (!nalChain(r, o, sz, t.nalLenSize)) {
                             trackOk = false;
+                            if (mi.failHi == 0 || o + sz - off < mi.failHi) {
+                                mi.failLo = o - off;
+                                mi.failHi = o + sz - off;
+                            }
                             firstFailure = "video sample " + std::to_string(s) + " is not a valid NAL chain (overwritten or fragmented)";
                             break;
                         }

@@ -1,0 +1,31 @@
+{
+ "label": "photorec/fat32-fragmented",
+ "deleted": 432,
+ "intact": 93,
+ "outputs": 229,
+ "exact": 107,
+ "exact_of_intact": 93,
+ "junk": 11,
+ "live_returned": 111,
+ "precision": 0.9068,
+ "recall_intact": 1.0,
+ "recall_all": 0.2477,
+ "f1": 0.9511,
+ "original_recovery_rate": 1.0,
+ "seconds": 6.59,
+ "per_format": {
+  "3gp": "1/1",
+  "gif": "7/7",
+  "heic": "4/4",
+  "jpg": "61/61",
+  "mkv": "1/1",
+  "mp4": "7/7",
+  "png": "5/5",
+  "webm": "1/1",
+  "webp": "6/6"
+ },
+ "missed_intact_examples": [],
+ "videos_exact": 13,
+ "video_play_ok": "13/13",
+ "videos_damaged_playable": "18/23"
+}

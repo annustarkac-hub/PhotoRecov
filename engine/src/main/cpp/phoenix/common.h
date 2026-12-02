@@ -76,6 +76,12 @@ struct MediaInfo {
     bool indexPresent = true;
     std::string codec;
     std::string detail;  // human-readable reasons, ';'-separated
+    /**
+     * When validation failed part-way: the window [failLo, failHi] (bytes from the file start) in
+     * which the damage begins. Used by fragment reassembly. 0/0 when not applicable.
+     */
+    uint64_t failLo = 0;
+    uint64_t failHi = 0;
 
     void note(const std::string& s) {
         if (!detail.empty()) detail += "; ";

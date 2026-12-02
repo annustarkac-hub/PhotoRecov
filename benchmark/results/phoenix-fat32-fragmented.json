@@ -1,0 +1,51 @@
+{
+ "label": "phoenix/fat32-fragmented",
+ "deleted": 432,
+ "intact": 93,
+ "outputs": 155,
+ "exact": 118,
+ "exact_of_intact": 92,
+ "junk": 37,
+ "live_returned": 0,
+ "precision": 0.7613,
+ "recall_intact": 0.9892,
+ "recall_all": 0.2731,
+ "f1": 0.8604,
+ "original_recovery_rate": 0.9877,
+ "seconds": 8.72,
+ "per_format": {
+  "3gp": "1/1",
+  "gif": "7/7",
+  "heic": "4/4",
+  "jpg": "61/61",
+  "mkv": "1/1",
+  "mp4": "6/7",
+  "png": "5/5",
+  "webm": "1/1",
+  "webp": "6/6"
+ },
+ "missed_intact_examples": [
+  "Movies/VID_20240103_000146.mp4"
+ ],
+ "categories": {
+  "UNVERIFIED_CANDIDATE": 37,
+  "VALID_INCOMPLETE": 11,
+  "VERIFIED_ORIGINAL": 81,
+  "INVALID_CORRUPTED": 14,
+  "THUMBNAIL_CACHE": 12
+ },
+ "verified_count": 81,
+ "verified_precision": 1.0,
+ "thumbnails_recovered": 12,
+ "thumb_labelled_original": 0,
+ "thumb_false_positive_rate": 0.0,
+ "original_labelled_thumbnail": 0,
+ "junk_labelled_verified": 0,
+ "invalid_labelled": 14,
+ "usable_outputs": 141,
+ "precision_usable": 0.8369,
+ "junk_labelled_incomplete": 11,
+ "videos_exact": 14,
+ "video_play_ok": "14/14",
+ "videos_damaged_playable": "1/4"
+}

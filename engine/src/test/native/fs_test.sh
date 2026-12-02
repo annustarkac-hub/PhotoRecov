@@ -50,12 +50,31 @@ img=$tmp/frag.img
 mformat -C -T 81920 -h 2 -s 32 -F -c 8 -i "$img" ::
 head -c 20000 /dev/urandom > "$tmp/a.bin"; head -c 30000 /dev/urandom > "$tmp/live.bin"; head -c 200000 /dev/urandom > "$tmp/b.bin"
 mcopy -i "$img" "$tmp/a.bin" ::/a.bin; mcopy -i "$img" "$tmp/live.bin" ::/live.bin; mcopy -i "$img" "$tmp/b.bin" ::/b.bin
+# Fill the rest of the volume so the two holes are the only free space (mtools allocates after the
+# last used cluster otherwise).
+free=$(mdir -i "$img" :: | grep 'bytes free' | tr -cd '0-9')
+head -c "$free" /dev/zero > "$tmp/fill.bin"
+mcopy -i "$img" "$tmp/fill.bin" ::/fill.bin
 mdel -i "$img" ::/a.bin ::/b.bin
 mcopy -i "$img" "$fixtures/baseline_420.jpg" ::/frag.jpg
 mdel -i "$img" ::/frag.jpg
 "$cli" recover "$img" "$tmp/outfrag" --mode both >/dev/null 2>&1
 check_recovered "FAT32 fragmented-around-live" "$tmp/outfrag" baseline_420.jpg
 grep -q "allocated clusters skipped" "$tmp/outfrag/report.tsv" || { echo "FAIL [frag]: reconstruction not reported"; fail=1; }
+
+# Fragmented around a file that was deleted too: the gap is now FREE, so only validation-guided
+# reassembly can find the second fragment (FAT chain zeroed on delete).
+img=$tmp/frag2.img
+mformat -C -T 81920 -h 2 -s 32 -F -c 8 -i "$img" ::
+mcopy -i "$img" "$tmp/a.bin" ::/a.bin; mcopy -i "$img" "$tmp/live.bin" ::/x.bin; mcopy -i "$img" "$tmp/b.bin" ::/b.bin
+free=$(mdir -i "$img" :: | grep 'bytes free' | tr -cd '0-9')
+mcopy -i "$img" "$tmp/fill.bin" ::/fill.bin 2>/dev/null || { head -c "$free" /dev/zero > "$tmp/fill2.bin"; mcopy -i "$img" "$tmp/fill2.bin" ::/fill.bin; }
+mdel -i "$img" ::/a.bin ::/b.bin
+mcopy -i "$img" "$fixtures/baseline_420.jpg" ::/frag.jpg
+mdel -i "$img" ::/frag.jpg ::/x.bin
+"$cli" recover "$img" "$tmp/outfrag2" --mode fs >/dev/null 2>&1
+check_recovered "FAT32 fragmented-around-deleted" "$tmp/outfrag2" baseline_420.jpg
+grep -q "reassembled" "$tmp/outfrag2/report.tsv" || { echo "FAIL [frag2]: reassembly not reported"; fail=1; }
 
 if [ "$(id -u)" = 0 ] && command -v mount.exfat-fuse >/dev/null && command -v mkfs.exfat >/dev/null; then
     img=$tmp/exfat.img

@@ -78,6 +78,8 @@ MediaInfo analyzePng(Reader& r, uint64_t off, uint64_t maxLen) {
             mi.integrity = ihdr ? Integrity::Corrupt : Integrity::Invalid;
             mi.length = p - off;
             mi.deepChecked = true;
+            mi.failLo = p - off;          // the damage is somewhere inside this chunk
+            mi.failHi = end - off;
             mi.note(std::string("CRC mismatch in ") + std::string(reinterpret_cast<char*>(h + 4), 4) + " chunk");
             return mi;
         }
