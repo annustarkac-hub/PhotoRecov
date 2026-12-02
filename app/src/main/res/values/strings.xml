@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phoenix Recovery</string>
+    <string name="notif_channel_scans">Scans</string>
+    <string name="notif_channel_scans_desc">Progress of running recovery scans</string>
+</resources>

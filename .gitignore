@@ -1,0 +1,17 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+# Signing material never goes into the repository.
+keystore.properties
+*.jks
+*.keystore
+# Generated benchmark data (multi-GB); regenerate with benchmark/run.sh
+benchmark/data/
+benchmark/runs/
+dist/
+photorec.log
