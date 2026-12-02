@@ -35,7 +35,7 @@ class PhoenixApp : Application(), ImageLoaderFactory {
                 .getWorkInfosByTag("scan").get()
                 .filter { !it.state.isFinished }
                 .mapNotNull { w -> w.tags.firstNotNullOfOrNull { t -> t.takeIf { it.startsWith("session-") }?.removePrefix("session-")?.toLongOrNull() } }
-            graph.db.sessions().markInterrupted(running.ifEmpty { listOf(-1) })
+            graph.db.sessions().markInterrupted(running.ifEmpty { listOf(-1L) })
         }
     }
 

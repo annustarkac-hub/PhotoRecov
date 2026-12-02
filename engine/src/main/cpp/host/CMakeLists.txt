@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(PHOENIX_SANITIZE "Build with ASan + UBSan" OFF)
 
 set(ENGINE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../phoenix)
-file(GLOB ENGINE_SOURCES ${ENGINE_DIR}/*.cpp)
+file(GLOB ENGINE_SOURCES CONFIGURE_DEPENDS ${ENGINE_DIR}/*.cpp)
 add_library(phoenix_engine STATIC ${ENGINE_SOURCES})
 target_include_directories(phoenix_engine PUBLIC ${ENGINE_DIR})
 target_compile_options(phoenix_engine PRIVATE -Wall -Wextra -Wno-unused-parameter)

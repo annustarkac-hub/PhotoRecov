@@ -5,7 +5,7 @@ project(phoenix CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-file(GLOB ENGINE_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/phoenix/*.cpp)
+file(GLOB ENGINE_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/phoenix/*.cpp)
 add_library(phoenix SHARED ${ENGINE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/jni/jni_bridge.cpp)
 target_include_directories(phoenix PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/phoenix)
 target_compile_options(phoenix PRIVATE -Wall -Wextra -Wno-unused-parameter -fvisibility=hidden
