@@ -23,6 +23,6 @@ class UiSmokeTest {
         rule.onNodeWithText("Choose image file").assertExists()
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.onNodeWithText("Limits").performClick()
-        rule.onNodeWithText("What cannot").assertExists()
+        rule.onNodeWithText("WHAT CANNOT").assertExists()  // section titles render uppercase
     }
 }

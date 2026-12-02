@@ -65,6 +65,40 @@ original" byte-exact, 0 thumbnails labelled original, 0 live files returned.
 | Permissions | no INTERNET; `ACCESS_NETWORK_STATE` removed |
 | minSdk / targetSdk | 26 / 36 |
 
-## On-device (emulator)
+## On-device (Android 14 emulator, x86_64, software CPU emulation — no physical device available)
 
-_Pending at the time of writing — see the section appended below._
+**Instrumentation tests: 6/6 passed** (`am instrument`):
+
+| Suite | Test | Result |
+|---|---|---|
+| engine | `validatesEveryFixture` — native engine via JNI on 9 real-encoder fixtures | pass |
+| engine | `carvesFilesOutOfABlob` — multithreaded carve, exact offsets/lengths | pass |
+| app | `daoIgnoresDuplicateLocations` — same bytes found twice → one row, named result wins | pass |
+| app | `extentStreamReadsPiecesInOrder` — fragmented result read back in order | pass |
+| app | `imageScanFindsDeletedJpeg` — FAT12 image with a deleted photo: found, `Verified original`, bytes identical to the original | pass |
+| app | `UiSmokeTest.dashboardAndModes` — dashboard, Quick Scan, SD Card, Limits screens | pass (first run failed on a wrong assertion text in the test; fixed) |
+
+**Manual end-to-end run of the release build through the UI** (screenshots in `docs/screenshots/`):
+
+1. A JPEG was put into the **system trash** (MediaStore `is_trashed=1`; file became `.trashed-…-IMG_TRASH_TEST.jpg`).
+2. Quick Scan from the dashboard → *Completed*: **1 result, System trash (MediaStore), Verified original** —
+   the `.trashed-` file was not double-counted.
+3. Gallery showed the thumbnail; preview showed the image and "All 1200 compressed blocks (MCUs) decode
+   correctly…".
+4. Restore → `Pictures/PhoenixRecovery/IMG_TRASH_TEST.jpg`; **SHA-256 identical to the original**
+   (`568c59a1…84de9`). The trashed source was left untouched.
+5. No `FATAL EXCEPTION` in logcat across all runs. (The emulator's own System UI showed "not responding"
+   dialogs because of software emulation; unrelated to the app.)
+
+## Delivered APK
+
+`dist/PhoenixRecovery.apk` (release, 3 154 124 bytes) — SHA-256
+`bc9a5050f28c85f9c8a83de46626c9e35dead100167b46939ff2aa505b1a7001`; apksigner verified (v2,
+development release key `CN=Phoenix Recovery (development release key)`), zipalign 16 KB OK, installed
+and launched on the emulator.
+
+## Not executed (hardware unavailable)
+
+Physical phones of different manufacturers/Android versions, real SD cards, rooted devices, USB OTG
+card readers. These paths are implemented and covered by host/emulator tests of the same engine, but
+have not been run on real hardware.

@@ -109,7 +109,7 @@ fun DashboardScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile("Deleted media found", "${(ex[Existence.DELETED] ?: 0) + (ex[Existence.UNKNOWN] ?: 0)}", Ember, Modifier.weight(1f))
-                StatTile("Existing hidden / cached", "${ex[Existence.EXISTING] ?: 0}", Color(0xFF7CC4FF), Modifier.weight(1f))
+                StatTile("Hidden / cached (existing)", "${ex[Existence.EXISTING] ?: 0}", Color(0xFF7CC4FF), Modifier.weight(1f))
                 StatTile("Backup copies", "${ex[Existence.BACKUP] ?: 0}", Gold, Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
