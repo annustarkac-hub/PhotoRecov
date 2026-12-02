@@ -87,7 +87,9 @@ fun GalleryScreen(sessionId: Long, onBack: () -> Unit, onOpen: (Long) -> Unit) {
     var showRestore by remember { mutableStateOf(false) }
     val progress by graph.restore.progress.collectAsState()
 
-    val items = all.filter { i ->
+    // Most useful first: verified originals, then partial, thumbnails, unverified, invalid; deleted
+    // before existing; larger (usually originals) first.
+    val items = all.sortedWith(compareBy<RecoveredItem>({ it.category.ordinal }, { it.existence.ordinal }, { -it.length })).filter { i ->
         (cat == null || i.category == cat) &&
             when (kind) { KindFilter.ALL -> true; KindFilter.PHOTOS -> !i.isVideo; KindFilter.VIDEOS -> i.isVideo } &&
             when (exist) {
